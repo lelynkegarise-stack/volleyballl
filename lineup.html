@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seahorses Lineup Generator</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --text: #18222f;
+      --muted: #5f6d7e;
+      --border: #dce3ec;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-soft: #ecfdf5;
+      --adv: #1d4ed8;
+      --adv-bg: #eff6ff;
+      --int: #0f766e;
+      --int-bg: #f0fdfa;
+      --beg: #b45309;
+      --beg-bg: #fffbeb;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .tabs {
+      max-width: 980px;
+      margin: 16px auto 0;
+      padding: 0 20px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 9px 16px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    main {
+      max-width: 980px;
+      margin: 16px auto 40px;
+      padding: 0 20px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.08rem;
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 0.98rem;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    label {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input[type="number"],
+    select {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    input[type="number"] {
+      width: 68px;
+    }
+
+    button {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #f1f5f9;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    button.danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: var(--danger-bg);
+      padding: 5px 10px;
+      font-size: 0.82rem;
+    }
+
+    .lineup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .spot {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #fcfdfe;
+    }
+
+    .spot-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .player-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .player-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .badge-advanced {
+      background: var(--adv-bg);
+      color: var(--adv);
+    }
+
+    .badge-intermediate {
+      background: var(--int-bg);
+      color: var(--int);
+    }
+
+    .badge-beginner {
+      background: var(--beg-bg);
+      color: var(--beg);
+    }
+
+    .bench-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .bench-chip {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.88rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .pairings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .rule-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .rule-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rule-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      background: #fcfdfe;
+    }
+
+    .note {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #18222f;
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1 id="teamHeading">Seahorses Lineup Generator</h1>
+        <p class="subtitle">Locked 10-player roster · Alternating skill tiers · Local auto-save</p>
+      </div>
+      <div class="controls-row">
+        <button id="copyBtn" type="button">Copy Lineup</button>
+        <button id="resetAllBtn" type="button">Reset Defaults</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Sections">
+    <button class="tab-btn active" data-tab="lineup-tab" type="button">Lineup</button>
+    <button class="tab-btn" data-tab="stats-tab" type="button">Serves &amp; Passes</button>
+    <button class="tab-btn" data-tab="pairings-tab" type="button">Pairings</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: LINEUP -->
+    <section id="lineup-tab" class="tab-panel active">
+      <div class="card">
+        <div class="card-top">
+          <h2>Starting Court</h2>
+          <div class="controls-row">
+            <label for="startingSizeInput">Starters:</label>
+            <input id="startingSizeInput" type="number" min="1" max="10" value="6" />
+            <button id="generateBtn" class="primary" type="button">Generate Lineup</button>
+          </div>
+        </div>
+        <div id="startersGrid" class="lineup-grid"></div>
+      </div>
+
+      <div class="card">
+        <h3>Bench / Substitutes</h3>
+        <div id="benchGrid" class="bench-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SERVES & PASSES -->
+    <section id="stats-tab" class="tab-panel">
+      <div class="card">
+        <div class="card-top">
+          <h2>Serves &amp; Passes</h2>
+          <button id="resetStatsBtn" type="button">Reset Stats</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Player</th>
+                <th>Grade</th>
+                <th>Tier</th>
+                <th>Serve Makes</th>
+                <th>Serve Att</th>
+                <th>Serve %</th>
+                <th>Pass Makes</th>
+                <th>Pass Att</th>
+                <th>Pass %</th>
+                <th>Score</th>
+              </tr>
+            </thead>
+            <tbody id="statsTableBody"></tbody>
+          </table>
+        </div>
+        <p class="note">
+          Score formula: Beginner = 10, Intermediate = 20, Advanced = 30 + (Serve % × 0.1) + (Pass % × 0.1).
+        </p>
+      </div>
+    </section>
+
+    <!-- TAB 3: PAIRINGS -->
+    <section id="pairings-tab" class="tab-panel">
+      <div class="pairings-grid">
+        <div class="card">
+          <h2>Avoid Beside</h2>
+          <p class="note">Keep these two players from standing right next to each other.</p>
+          <div class="rule-form">
+            <select id="avoidA"></select>
+            <select id="avoidB"></select>
+            <button id="addAvoidBtn" class="primary" type="button">Add</button>
+          </div>
+          <ul id="avoidList" class="rule-list"></ul>
+        </div>
+
+        <div class="card">
+          <h2>Sit Beside</h2>
+          <p class="note">Try to place these two players next to each other when rules allow.</p>
+          <div class="rule-form">
+            <select id="sitA"></select>
+            <select id="sitB"></select>
+            <button id="addSitBtn" class="primary" type="button">Add</button>
+          </div>
+          <ul id="sitList" class="rule-list"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "seahorses_lineup_state_v1";
+
+    const SKILL_TIERS = {
+      beginner: 10.0,
+      intermediate: 20.0,
+      advanced: 30.0
+    };
+
+    const DEFAULT_STATE = {
+      teamName: "Seahorses",
+      startingSize: 6,
+      players: [
+        { name: "Marlee", grade: "3", skill_level: "Beginner", serving_makes: 0, serving_attempts: 0, passing_makes: 0, passing_attempts: 0 },
+        { name: "Cora", grade: "3", skill_level: "Beginner", serving_makes: 3, serving_attempts: 5, passing_makes: 1, passing_attempts: 5 },
+        { name: "Olivia", grade: "3", skill_level: "Beginner", serving_makes: 0, serving_attempts: 5, passing_makes: 0, passing_attempts: 5 },
+        { name: "Zoe", grade: "3", skill_level: "Beginner", serving_makes: 1, serving_attempts: 5, passing_makes: 0, passing_attempts: 5 },
+        { name: "Katie", grade: "4", skill_level: "Intermediate", serving_makes: 3, serving_attempts: 5, passing_makes: 3, passing_attempts: 5 },
+        { name: "Riley", grade: "4", skill_level: "Advanced", serving_makes: 5, serving_attempts: 5, passing_makes: 5, passing_attempts: 5 },
+        { name: "Laikyn", grade: "5", skill_level: "Advanced", serving_makes: 4, serving_attempts: 5, passing_makes: 3, passing_attempts: 5 },
+        { name: "Emma", grade: "5", skill_level: "Intermediate", serving_makes: 5, serving_attempts: 5, passing_makes: 4, passing_attempts: 5 },
+        { name: "Mabry", grade: "5", skill_level: "Intermediate", serving_makes: 0, serving_attempts: 0, passing_makes: 0, passing_attempts: 0 },
+        { name: "Sawyer", grade: "5", skill_level: "Intermediate", serving_makes: 3, serving_attempts: 5, passing_makes: 3, passing_attempts: 5 }
+      ],
+      avoidPairs: [
+        ["Emma", "Zoe"],
+        ["Emma", "Cora"],
+        ["Cora", "Zoe"],
+        ["Emma", "Laikyn"]
+      ],
+      sitPairs: []
+    };
+
+    function cloneDefaults() {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneDefaults();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.players) || parsed.players.length !== DEFAULT_STATE.players.length) {
+          return cloneDefaults();
+        }
+        return {
+          teamName: parsed.teamName || DEFAULT_STATE.teamName,
+          startingSize: Number(parsed.startingSize) || 6,
+          players: DEFAULT_STATE.players.map((base, i) => ({
+            ...base,
+            ...(parsed.players[i] || {}),
+            name: base.name,
+            grade: base.grade
+          })),
+          avoidPairs: Array.isArray(parsed.avoidPairs) ? parsed.avoidPairs : [...DEFAULT_STATE.avoidPairs],
+          sitPairs: Array.isArray(parsed.sitPairs) ? parsed.sitPairs : []
+        };
+      } catch {
+        return cloneDefaults();
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function enrichPlayer(p) {
+      const tier = (p.skill_level || "Beginner").trim();
+      const tierKey = tier.toLowerCase();
+      const sAtt = Math.max(0, Number(p.serving_attempts) || 0);
+      const sMakes = Math.min(sAtt, Math.max(0, Number(p.serving_makes) || 0));
+      const pAtt = Math.max(0, Number(p.passing_attempts) || 0);
+      const pMakes = Math.min(pAtt, Math.max(0, Number(p.passing_makes) || 0));
+
+      const servingPct = sAtt > 0 ? (sMakes / sAtt) * 100.0 : 0.0;
+      const passingPct = pAtt > 0 ? (pMakes / pAtt) * 100.0 : 0.0;
+      const basePoints = SKILL_TIERS[tierKey] ?? 10.0;
+      const overallScore = basePoints + servingPct * 0.1 + passingPct * 0.1;
+
+      return {
+        ...p,
+        skill_level: tier.charAt(0).toUpperCase() + tier.slice(1).toLowerCase(),
+        serving_makes: sMakes,
+        serving_attempts: sAtt,
+        passing_makes: pMakes,
+        passing_attempts: pAtt,
+        servingPct,
+        passingPct,
+        overallScore
+      };
+    }
+
+    function pairKey(a, b) {
+      return [a.trim().toLowerCase(), b.trim().toLowerCase()].sort().join("::");
+    }
+
+    function isAvoidBlocked(prevPlayer, candidate, avoidSet) {
+      if (!prevPlayer || !candidate) return false;
+      return avoidSet.has(pairKey(prevPlayer.name, candidate.name));
+    }
+
+    function isSitPartner(prevPlayer, candidate, sitSet) {
+      if (!prevPlayer || !candidate) return false;
+      return sitSet.has(pairKey(prevPlayer.name, candidate.name));
+    }
+
+    function isHighTier(player) {
+      return player.skill_level === "Advanced" || player.skill_level === "Intermediate";
+    }
+
+    function pickFromPool(pool, prevPlayer, avoidSet, sitSet, allowBlocked = false) {
+      if (!pool.length) return null;
+
+      // Prefer a sit-beside partner first if one is available in this pool
+      if (prevPlayer) {
+        const sitIdx = pool.findIndex(
+          (cand) =>
+            isSitPartner(prevPlayer, cand, sitSet) &&
+            (allowBlocked || !isAvoidBlocked(prevPlayer, cand, avoidSet))
+        );
+        if (sitIdx !== -1) {
+          return pool.splice(sitIdx, 1)[0];
+        }
+      }
+
+      const idx = pool.findIndex(
+        (cand) => allowBlocked || !isAvoidBlocked(prevPlayer, cand, avoidSet)
+      );
+      if (idx !== -1) {
+        return pool.splice(idx, 1)[0];
+      }
+      return null;
+    }
+
+    function computeLineup() {
+      const startingSize = Math.max(1, Math.min(state.players.length, Number(state.startingSize) || 6));
+      const enriched = state.players.map(enrichPlayer);
+      const ranked = [...enriched].sort((a, b) => b.overallScore - a.overallScore);
+
+      const avoidSet = new Set(state.avoidPairs.map(([a, b]) => pairKey(a, b)));
+      const sitSet = new Set(state.sitPairs.map(([a, b]) => pairKey(a, b)));
+
+      const beginnersAsc = ranked
+        .filter((p) => p.skill_level === "Beginner")
+        .sort((a, b) => a.overallScore - b.overallScore);
+      const nonBeginnersDesc = ranked.filter((p) => p.skill_level !== "Beginner");
+
+      let highPool = [...nonBeginnersDesc];
+      let lowPool = [...beginnersAsc];
+
+      const starters = [];
+      let wantHigh = true;
+
+      while (starters.length < startingSize && (highPool.length || lowPool.length)) {
+        const prevPlayer = starters.length ? starters[starters.length - 1] : null;
+        const primaryPool = wantHigh ? highPool : lowPool;
+        const secondaryPool = wantHigh ? lowPool : highPool;
+
+        let chosen =
+          pickFromPool(primaryPool, prevPlayer, avoidSet, sitSet, false) ||
+          pickFromPool(secondaryPool, prevPlayer, avoidSet, sitSet, false) ||
+          pickFromPool(primaryPool, prevPlayer, avoidSet, sitSet, true) ||
+          pickFromPool(secondaryPool, prevPlayer, avoidSet, sitSet, true);
+
+        if (!chosen) break;
+
+        starters.push(chosen);
+        highPool = highPool.filter((p) => p.name !== chosen.name);
+        lowPool = lowPool.filter((p) => p.name !== chosen.name);
+        wantHigh = !isHighTier(chosen);
+      }
+
+      const starterNames = new Set(starters.map((p) => p.name));
+      const substitutes = ranked.filter((p) => !starterNames.has(p.name));
+
+      return { starters, substitutes };
+    }
+
+    function tierBadge(tier) {
+      const cls = `badge badge-${tier.toLowerCase()}`;
+      return `<span class="${cls}">${tier}</span>`;
+    }
+
+    function renderLineup() {
+      document.getElementById("startingSizeInput").value = state.startingSize;
+      const { starters, substitutes } = computeLineup();
+
+      const startersGrid = document.getElementById("startersGrid");
+      startersGrid.innerHTML = starters
+        .map((p, i) => {
+          const stats = [];
+          if (p.servingPct > 0) stats.push(`Serve ${p.servingPct.toFixed(1)}%`);
+          if (p.passingPct > 0) stats.push(`Pass ${p.passingPct.toFixed(1)}%`);
+          const statText = stats.length ? ` · ${stats.join(" · ")}` : "";
+          return `
+            <div class="spot">
+              <div class="spot-header">
+                <span>POSITION ${i + 1}</span>
+                ${tierBadge(p.skill_level)}
+              </div>
+              <div class="player-name">${p.name}</div>
+              <div class="player-meta">Grade ${p.grade} · Score ${p.overallScore.toFixed(1)}${statText}</div>
+            </div>
+          `;
+        })
+        .join("");
+
+      const benchGrid = document.getElementById("benchGrid");
+      benchGrid.innerHTML = substitutes.length
+        ? substitutes
+            .map(
+              (p) =>
+                `<div class="bench-chip"><strong>${p.name}</strong> (Gr ${p.grade}) · ${p.skill_level} · ${p.overallScore.toFixed(1)}</div>`
+            )
+            .join("")
+        : `<span class="note">No bench players.</span>`;
+    }
+
+    function renderStatsTable() {
+      const tbody = document.getElementById("statsTableBody");
+      tbody.innerHTML = state.players
+        .map((raw, idx) => {
+          const p = enrichPlayer(raw);
+          return `
+            <tr>
+              <td><strong>${p.name}</strong></td>
+              <td>${p.grade}</td>
+              <td>
+                <select data-idx="${idx}" data-field="skill_level">
+                  <option value="Beginner" ${p.skill_level === "Beginner" ? "selected" : ""}>Beginner</option>
+                  <option value="Intermediate" ${p.skill_level === "Intermediate" ? "selected" : ""}>Intermediate</option>
+                  <option value="Advanced" ${p.skill_level === "Advanced" ? "selected" : ""}>Advanced</option>
+                </select>
+              </td>
+              <td><input type="number" min="0" data-idx="${idx}" data-field="serving_makes" value="${p.serving_makes}" /></td>
+              <td><input type="number" min="0" data-idx="${idx}" data-field="serving_attempts" value="${p.serving_attempts}" /></td>
+              <td>${p.servingPct.toFixed(1)}%</td>
+              <td><input type="number" min="0" data-idx="${idx}" data-field="passing_makes" value="${p.passing_makes}" /></td>
+              <td><input type="number" min="0" data-idx="${idx}" data-field="passing_attempts" value="${p.passing_attempts}" /></td>
+              <td>${p.passingPct.toFixed(1)}%</td>
+              <td><strong>${p.overallScore.toFixed(1)}</strong></td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function populatePlayerSelects() {
+      const names = state.players.map((p) => p.name);
+      const options = names.map((n) => `<option value="${n}">${n}</option>`).join("");
+      ["avoidA", "avoidB", "sitA", "sitB"].forEach((id, i) => {
+        const el = document.getElementById(id);
+        const prev = el.value;
+        el.innerHTML = options;
+        if (prev && names.includes(prev)) {
+          el.value = prev;
+        } else if (i % 2 === 1 && names.length > 1) {
+          el.selectedIndex = 1;
+        }
+      });
+    }
+
+    function renderPairings() {
+      populatePlayerSelects();
+
+      const avoidList = document.getElementById("avoidList");
+      avoidList.innerHTML = state.avoidPairs.length
+        ? state.avoidPairs
+            .map(
+              ([a, b], i) => `
+                <li class="rule-item">
+                  <span><strong>${a}</strong> ↔ <strong>${b}</strong></span>
+                  <button class="danger" data-remove-avoid="${i}" type="button">Remove</button>
+                </li>
+              `
+            )
+            .join("")
+        : `<li class="note">No avoid-beside pairs set.</li>`;
+
+      const sitList = document.getElementById("sitList");
+      sitList.innerHTML = state.sitPairs.length
+        ? state.sitPairs
+            .map(
+              ([a, b], i) => `
+                <li class="rule-item">
+                  <span><strong>${a}</strong> + <strong>${b}</strong></span>
+                  <button class="danger" data-remove-sit="${i}" type="button">Remove</button>
+                </li>
+              `
+            )
+            .join("")
+        : `<li class="note">No sit-beside pairs set.</li>`;
+    }
+
+    function renderAll() {
+      renderLineup();
+      renderStatsTable();
+      renderPairings();
+    }
+
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Lineup controls
+    document.getElementById("generateBtn").addEventListener("click", () => {
+      renderLineup();
+      showToast("Lineup updated");
+    });
+
+    document.getElementById("startingSizeInput").addEventListener("change", (e) => {
+      state.startingSize = Math.max(1, Math.min(state.players.length, Number(e.target.value) || 6));
+      saveState();
+      renderLineup();
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const { starters, substitutes } = computeLineup();
+      const lines = [
+        `--- ${state.teamName} Lineup ---`,
+        ...starters.map((p, i) => `Position ${i + 1}: ${p.name} (${p.skill_level}, Score ${p.overallScore.toFixed(1)})`)
+      ];
+      if (substitutes.length) {
+        lines.push("", "--- Bench ---", ...substitutes.map((p) => `- ${p.name} (${p.skill_level})`));
+      }
+      try {
+        await navigator.clipboard.writeText(lines.join("\n"));
+        showToast("Lineup copied to clipboard");
+      } catch {
+        showToast("Could not copy automatically");
+      }
+    });
+
+    // Stats table editing
+    document.getElementById("statsTableBody").addEventListener("input", (e) => {
+      const idx = Number(e.target.dataset.idx);
+      const field = e.target.dataset.field;
+      if (Number.isNaN(idx) || !field || !state.players[idx]) return;
+
+      if (field === "skill_level") {
+        state.players[idx].skill_level = e.target.value;
+      } else {
+        state.players[idx][field] = Math.max(0, Number(e.target.value) || 0);
+      }
+      saveState();
+      renderStatsTable();
+      renderLineup();
+    });
+
+    document.getElementById("resetStatsBtn").addEventListener("click", () => {
+      state.players = cloneDefaults().players;
+      saveState();
+      renderAll();
+      showToast("Stats reset to defaults");
+    });
+
+    document.getElementById("resetAllBtn").addEventListener("click", () => {
+      state = cloneDefaults();
+      saveState();
+      renderAll();
+      showToast("All settings reset");
+    });
+
+    // Pairings controls
+    function addPairing(listKey, idA, idB, label) {
+      const a = document.getElementById(idA).value;
+      const b = document.getElementById(idB).value;
+      if (a === b) {
+        showToast("Pick two different players");
+        return;
+      }
+      const target = pairKey(a, b);
+      const exists = state[listKey].some(([x, y]) => pairKey(x, y) === target);
+      if (exists) {
+        showToast("Pair already added");
+        return;
+      }
+      state[listKey].push([a, b]);
+      saveState();
+      renderPairings();
+      renderLineup();
+      showToast(`Added ${label} pair`);
+    }
+
+    document.getElementById("addAvoidBtn").addEventListener("click", () => {
+      addPairing("avoidPairs", "avoidA", "avoidB", "avoid-beside");
+    });
+
+    document.getElementById("addSitBtn").addEventListener("click", () => {
+      addPairing("sitPairs", "sitA", "sitB", "sit-beside");
+    });
+
+    document.getElementById("avoidList").addEventListener("click", (e) => {
+      const idx = Number(e.target.dataset.removeAvoid);
+      if (!Number.isNaN(idx)) {
+        state.avoidPairs.splice(idx, 1);
+        saveState();
+        renderPairings();
+        renderLineup();
+      }
+    });
+
+    document.getElementById("sitList").addEventListener("click", (e) => {
+      const idx = Number(e.target.dataset.removeSit);
+      if (!Number.isNaN(idx)) {
+        state.sitPairs.splice(idx, 1);
+        saveState();
+        renderPairings();
+        renderLineup();
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
