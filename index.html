@@ -4,7 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Seahorses Lineup Generator</title>
+  <!-- Load Tailwind CSS for responsive layout utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    /* Fixed universal selector typo from "-" to "*" */
+    * {
+      box-sizing: border-box;
+    }
+
     :root {
       --bg: #f6f8fa;
       --card: #ffffff;
@@ -16,83 +27,39 @@
       --accent-soft: #ecfdf5;
       --adv: #1d4ed8;
       --adv-bg: #eff6ff;
+      --adv-border: #bfdbfe;
       --int: #0f766e;
       --int-bg: #f0fdfa;
+      --int-border: #99f6e4;
       --beg: #b45309;
       --beg-bg: #fffbeb;
+      --beg-border: #fde68a;
       --danger: #b91c1c;
       --danger-bg: #fef2f2;
-    }
-
-    * {
-      box-sizing: border-box;
+      --court-wood: #f3c68f;
+      --court-wood-dark: #e6b376;
+      --court-out: #2563eb;
+      --court-line: #ffffff;
     }
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
     }
 
-    header {
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      padding: 16px 20px;
-    }
-
-    .header-inner {
-      max-width: 980px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 1.35rem;
-    }
-
-    .subtitle {
-      margin: 2px 0 0;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .tabs {
-      max-width: 980px;
-      margin: 16px auto 0;
-      padding: 0 20px;
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
+    /* Custom component styling complementing Tailwind */
     .tab-btn {
-      padding: 9px 16px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--muted);
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.92rem;
-      cursor: pointer;
+      transition: all 0.18s ease;
     }
 
     .tab-btn.active {
       background: var(--accent);
       border-color: var(--accent);
-      color: #fff;
-    }
-
-    main {
-      max-width: 980px;
-      margin: 16px auto 40px;
-      padding: 0 20px;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.25);
     }
 
     .tab-panel {
@@ -101,354 +68,430 @@
 
     .tab-panel.active {
       display: block;
+      animation: fadeIn 0.2s ease-out;
     }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-
-    .card-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    h2 {
-      margin: 0;
-      font-size: 1.08rem;
-    }
-
-    h3 {
-      margin: 0 0 8px;
-      font-size: 0.98rem;
-    }
-
-    .controls-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    label {
-      font-size: 0.88rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    input[type="number"],
-    select {
-      padding: 7px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #fff;
-      color: var(--text);
-      font-size: 0.9rem;
-    }
-
-    input[type="number"] {
-      width: 68px;
-    }
-
-    button {
-      padding: 8px 14px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #fff;
-      color: var(--text);
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-
-    button:hover {
-      background: #f1f5f9;
-    }
-
-    button.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    button.primary:hover {
-      background: var(--accent-hover);
-    }
-
-    button.danger {
-      color: var(--danger);
-      border-color: #fecaca;
-      background: var(--danger-bg);
-      padding: 5px 10px;
-      font-size: 0.82rem;
-    }
-
-    .lineup-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 12px;
-    }
-
-    .spot {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      background: #fcfdfe;
-    }
-
-    .spot-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    .player-name {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .player-meta {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .badge-advanced {
       background: var(--adv-bg);
       color: var(--adv);
+      border: 1px solid var(--adv-border);
     }
 
     .badge-intermediate {
       background: var(--int-bg);
       color: var(--int);
+      border: 1px solid var(--int-border);
     }
 
     .badge-beginner {
       background: var(--beg-bg);
       color: var(--beg);
+      border: 1px solid var(--beg-border);
     }
 
-    .bench-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+    /* Volleyball Court Visual Styling */
+    .court-outer {
+      background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+      padding: 16px;
+      border-radius: 16px;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.2);
     }
 
-    .bench-chip {
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      border-radius: 8px;
-      padding: 7px 11px;
-      font-size: 0.88rem;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-
-    th,
-    td {
-      text-align: left;
-      padding: 9px 8px;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-
-    th {
-      color: var(--muted);
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-
-    .pairings-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 16px;
-    }
-
-    .rule-form {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .rule-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
+    .court-surface {
+      position: relative;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--court-wood) 0px,
+        var(--court-wood) 28px,
+        var(--court-wood-dark) 28px,
+        var(--court-wood-dark) 56px
+      );
+      border: 4px solid var(--court-line);
+      border-top: none;
+      border-radius: 0 0 8px 8px;
+      min-height: 360px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-    }
-
-    .rule-item {
-      display: flex;
       justify-content: space-between;
+      overflow: hidden;
+    }
+
+    /* Volleyball Net Banner at Top of Court */
+    .court-net {
+      background: repeating-linear-gradient(
+        45deg,
+        #1e293b,
+        #1e293b 6px,
+        #334155 6px,
+        #334155 12px
+      );
+      border-top: 4px solid #ffffff;
+      border-bottom: 4px solid #ffffff;
+      color: #ffffff;
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      padding: 5px 0;
+      text-transform: uppercase;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+      z-index: 2;
+    }
+
+    /* 10-foot / 3-meter Attack Line */
+    .attack-line {
+      position: relative;
+      border-bottom: 3px dashed rgba(255, 255, 255, 0.9);
+      width: 100%;
+    }
+
+    .attack-line-label {
+      position: absolute;
+      right: 8px;
+      top: -18px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.95);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* Player Marker Tokens on Court */
+    .court-token {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 12px;
+      padding: 8px 10px;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.22);
+      border: 2px solid #ffffff;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      text-align: center;
+      width: 100%;
+      max-width: 145px;
+      margin: 0 auto;
+    }
+
+    .court-token:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.28);
+    }
+
+    .court-token.token-empty {
+      background: rgba(255, 255, 255, 0.35);
+      border: 2px dashed rgba(255, 255, 255, 0.8);
+      box-shadow: none;
+    }
+
+    .pos-pill {
+      display: inline-flex;
       align-items: center;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.9rem;
-      background: #fcfdfe;
+      justify-content: center;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      border-radius: 999px;
+      padding: 1px 7px;
     }
 
-    .note {
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin-top: 8px;
+    .server-tag {
+      background: #0f766e;
+      color: #ffffff;
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      margin-left: 4px;
     }
 
+    /* Toast Notification */
     .toast {
       position: fixed;
-      bottom: 18px;
-      right: 18px;
-      background: #18222f;
-      color: #fff;
-      padding: 9px 14px;
-      border-radius: 8px;
-      font-size: 0.86rem;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
       opacity: 0;
+      transform: translateY(10px);
       pointer-events: none;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
     }
 
     .toast.show {
       opacity: 1;
+      transform: translateY(0);
     }
   </style>
 </head>
-<body>
-  <header>
-    <div class="header-inner">
-      <div>
-        <h1 id="teamHeading">Seahorses Lineup Generator</h1>
-        <p class="subtitle">Locked 10-player roster · Alternating skill tiers · Local auto-save</p>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-4 shadow-sm">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center font-extrabold text-lg shadow-sm" aria-hidden="true">
+          🏐
+        </div>
+        <div>
+          <h1 id="teamHeading" class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+            Seahorses Lineup Generator
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500">
+            10-player roster · Alternating skill tiers · Rotational court view · Auto-save
+          </p>
+        </div>
       </div>
-      <div class="controls-row">
-        <button id="copyBtn" type="button">Copy Lineup</button>
-        <button id="resetAllBtn" type="button">Reset Defaults</button>
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="copyBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition cursor-pointer"
+        >
+          Copy Lineup
+        </button>
+        <button
+          id="resetAllBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition cursor-pointer"
+        >
+          Reset Defaults
+        </button>
       </div>
     </div>
   </header>
 
-  <nav class="tabs" aria-label="Sections">
-    <button class="tab-btn active" data-tab="lineup-tab" type="button">Lineup</button>
-    <button class="tab-btn" data-tab="stats-tab" type="button">Serves &amp; Passes</button>
-    <button class="tab-btn" data-tab="pairings-tab" type="button">Pairings</button>
+  <!-- Navigation Tabs -->
+  <nav class="max-w-5xl w-full mx-auto px-4 sm:px-6 pt-4 flex flex-wrap gap-2" aria-label="Sections">
+    <button
+      class="tab-btn active px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-600 font-semibold text-sm cursor-pointer"
+      data-tab="lineup-tab"
+      type="button"
+    >
+      Lineup &amp; Court
+    </button>
+    <button
+      class="tab-btn px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-600 font-semibold text-sm cursor-pointer"
+      data-tab="stats-tab"
+      type="button"
+    >
+      Serves &amp; Passes
+    </button>
+    <button
+      class="tab-btn px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-600 font-semibold text-sm cursor-pointer"
+      data-tab="pairings-tab"
+      type="button"
+    >
+      Pairings
+    </button>
   </nav>
 
-  <main>
-    <!-- TAB 1: LINEUP -->
-    <section id="lineup-tab" class="tab-panel active">
-      <div class="card">
-        <div class="card-top">
-          <h2>Starting Court</h2>
-          <div class="controls-row">
-            <label for="startingSizeInput">Starters:</label>
-            <input id="startingSizeInput" type="number" min="1" max="10" value="6" />
-            <button id="generateBtn" class="primary" type="button">Generate Lineup</button>
+  <!-- Main Content -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-4 pb-12 flex-1">
+
+    <!-- TAB 1: LINEUP & VOLLEYBALL COURT -->
+    <section id="lineup-tab" class="tab-panel active space-y-4">
+
+      <!-- Controls Bar -->
+      <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Starting Court Lineup</h2>
+            <p class="text-xs text-slate-500">Standard indoor volleyball rotation (Pos 1 serves from Back Right)</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <label for="startingSizeInput" class="text-sm font-semibold text-slate-600">Starters:</label>
+            <input
+              id="startingSizeInput"
+              type="number"
+              min="1"
+              max="10"
+              value="6"
+              class="w-16 px-2.5 py-1.5 border border-slate-300 rounded-lg text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"
+            />
+            <button
+              id="rotateBtn"
+              type="button"
+              title="Rotate starters clockwise one spot"
+              class="px-3.5 py-2 rounded-lg border border-teal-700 text-teal-800 bg-teal-50 hover:bg-teal-100 text-sm font-semibold transition cursor-pointer"
+            >
+              ↻ Rotate
+            </button>
+            <button
+              id="generateBtn"
+              type="button"
+              class="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold shadow-sm transition cursor-pointer"
+            >
+              Generate Lineup
+            </button>
           </div>
         </div>
-        <div id="startersGrid" class="lineup-grid"></div>
+
+        <!-- Visual Indoor Volleyball Court -->
+        <div class="court-outer mb-5">
+          <div class="court-net">▲ NET · FRONT COURT ▲</div>
+          <div class="court-surface">
+            <!-- Front Row Zone (Positions 4, 3, 2) -->
+            <div class="px-2 sm:px-6 pt-4 pb-5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-white/90 text-center mb-2 drop-shadow">
+                Front Row
+              </div>
+              <div id="courtFrontRow" class="grid grid-cols-3 gap-2 sm:gap-4 items-center"></div>
+            </div>
+
+            <!-- 10-ft / 3m Attack Line -->
+            <div class="attack-line">
+              <span class="attack-line-label">10-FT ATTACK LINE</span>
+            </div>
+
+            <!-- Back Row Zone (Positions 5, 6, 1) -->
+            <div class="px-2 sm:px-6 pt-5 pb-5">
+              <div id="courtBackRow" class="grid grid-cols-3 gap-2 sm:gap-4 items-center"></div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-white/90 text-center mt-2 drop-shadow">
+                Back Row · End Line (Serve Zone at Pos 1)
+              </div>
+            </div>
+          </div>
+
+          <!-- Extra Overflow Court Slots if Starters > 6 -->
+          <div id="courtExtraWrap" class="hidden mt-3 pt-3 border-t border-blue-400/40">
+            <div class="text-xs font-bold uppercase tracking-wider text-blue-100 mb-2">
+              Additional Active Court Spots (7+)
+            </div>
+            <div id="courtExtraRow" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Detailed Rotational Spot Cards -->
+        <div class="border-t border-slate-100 pt-4">
+          <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wide mb-3">
+            Rotational Position Breakdown
+          </h3>
+          <div id="startersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
       </div>
 
-      <div class="card">
-        <h3>Bench / Substitutes</h3>
-        <div id="benchGrid" class="bench-list"></div>
+      <!-- Bench / Substitutes Card -->
+      <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-bold text-slate-900">Bench / Substitutes</h3>
+          <span id="benchCountBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+            4 players
+          </span>
+        </div>
+        <div id="benchGrid" class="flex flex-wrap gap-2"></div>
       </div>
+
     </section>
 
     <!-- TAB 2: SERVES & PASSES -->
     <section id="stats-tab" class="tab-panel">
-      <div class="card">
-        <div class="card-top">
-          <h2>Serves &amp; Passes</h2>
-          <button id="resetStatsBtn" type="button">Reset Stats</button>
+      <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Serves &amp; Passes Tracker</h2>
+            <p class="text-xs text-slate-500">Edit makes, attempts, or skill tiers to automatically recalculate scores and lineup order.</p>
+          </div>
+          <button
+            id="resetStatsBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition cursor-pointer"
+          >
+            Reset Stats
+          </button>
         </div>
-        <div class="table-wrap">
-          <table>
+
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-sm">
             <thead>
-              <tr>
-                <th>Player</th>
-                <th>Grade</th>
-                <th>Tier</th>
-                <th>Serve Makes</th>
-                <th>Serve Att</th>
-                <th>Serve %</th>
-                <th>Pass Makes</th>
-                <th>Pass Att</th>
-                <th>Pass %</th>
-                <th>Score</th>
+              <tr class="border-b border-slate-200 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-2.5 px-2">Player</th>
+                <th class="py-2.5 px-2">Grade</th>
+                <th class="py-2.5 px-2">Tier</th>
+                <th class="py-2.5 px-2">Serve Makes</th>
+                <th class="py-2.5 px-2">Serve Att</th>
+                <th class="py-2.5 px-2">Serve %</th>
+                <th class="py-2.5 px-2">Pass Makes</th>
+                <th class="py-2.5 px-2">Pass Att</th>
+                <th class="py-2.5 px-2">Pass %</th>
+                <th class="py-2.5 px-2">Score</th>
               </tr>
             </thead>
-            <tbody id="statsTableBody"></tbody>
+            <tbody id="statsTableBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
-        <p class="note">
-          Score formula: Beginner = 10, Intermediate = 20, Advanced = 30 + (Serve % × 0.1) + (Pass % × 0.1).
+
+        <p class="text-xs text-slate-500 mt-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
+          <strong>Score Formula:</strong> Beginner = 10, Intermediate = 20, Advanced = 30 + (Serve % × 0.1) + (Pass % × 0.1).
         </p>
       </div>
     </section>
 
     <!-- TAB 3: PAIRINGS -->
     <section id="pairings-tab" class="tab-panel">
-      <div class="pairings-grid">
-        <div class="card">
-          <h2>Avoid Beside</h2>
-          <p class="note">Keep these two players from standing right next to each other.</p>
-          <div class="rule-form">
-            <select id="avoidA"></select>
-            <select id="avoidB"></select>
-            <button id="addAvoidBtn" class="primary" type="button">Add</button>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        <!-- Avoid Beside Card -->
+        <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Avoid Beside</h2>
+          <p class="text-xs text-slate-500 mt-1 mb-3">
+            Keep these two players from standing right next to each other in the lineup sequence.
+          </p>
+          <div class="flex flex-wrap gap-2 mb-3">
+            <select id="avoidA" class="flex-1 min-w-[110px] px-2.5 py-2 border border-slate-300 rounded-lg text-sm bg-white"></select>
+            <select id="avoidB" class="flex-1 min-w-[110px] px-2.5 py-2 border border-slate-300 rounded-lg text-sm bg-white"></select>
+            <button
+              id="addAvoidBtn"
+              type="button"
+              class="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold cursor-pointer"
+            >
+              Add
+            </button>
           </div>
-          <ul id="avoidList" class="rule-list"></ul>
+          <ul id="avoidList" class="space-y-2"></ul>
         </div>
 
-        <div class="card">
-          <h2>Sit Beside</h2>
-          <p class="note">Try to place these two players next to each other when rules allow.</p>
-          <div class="rule-form">
-            <select id="sitA"></select>
-            <select id="sitB"></select>
-            <button id="addSitBtn" class="primary" type="button">Add</button>
+        <!-- Sit Beside Card -->
+        <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Sit Beside</h2>
+          <p class="text-xs text-slate-500 mt-1 mb-3">
+            Try to place these two players next to each other when skill-tier rules allow.
+          </p>
+          <div class="flex flex-wrap gap-2 mb-3">
+            <select id="sitA" class="flex-1 min-w-[110px] px-2.5 py-2 border border-slate-300 rounded-lg text-sm bg-white"></select>
+            <select id="sitB" class="flex-1 min-w-[110px] px-2.5 py-2 border border-slate-300 rounded-lg text-sm bg-white"></select>
+            <button
+              id="addSitBtn"
+              type="button"
+              class="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold cursor-pointer"
+            >
+              Add
+            </button>
           </div>
-          <ul id="sitList" class="rule-list"></ul>
+          <ul id="sitList" class="space-y-2"></ul>
         </div>
+
       </div>
     </section>
+
   </main>
 
+  <!-- Toast Status Message -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const STORAGE_KEY = "seahorses_lineup_state_v1";
+    const STORAGE_KEY = "seahorses_lineup_state_v2";
 
     const SKILL_TIERS = {
       beginner: 10.0,
@@ -456,9 +499,20 @@
       advanced: 30.0
     };
 
+    // Standard indoor volleyball position labels (1-6)
+    const VOLLEYBALL_POSITIONS = {
+      1: { code: "Pos 1", role: "Right Back (Server)" },
+      2: { code: "Pos 2", role: "Right Front" },
+      3: { code: "Pos 3", role: "Middle Front" },
+      4: { code: "Pos 4", role: "Left Front" },
+      5: { code: "Pos 5", role: "Left Back" },
+      6: { code: "Pos 6", role: "Middle Back" }
+    };
+
     const DEFAULT_STATE = {
       teamName: "Seahorses",
       startingSize: 6,
+      rotationOffset: 0,
       players: [
         { name: "Marlee", grade: "3", skill_level: "Beginner", serving_makes: 0, serving_attempts: 0, passing_makes: 0, passing_attempts: 0 },
         { name: "Cora", grade: "3", skill_level: "Beginner", serving_makes: 3, serving_attempts: 5, passing_makes: 1, passing_attempts: 5 },
@@ -494,7 +548,8 @@
         }
         return {
           teamName: parsed.teamName || DEFAULT_STATE.teamName,
-          startingSize: Number(parsed.startingSize) || 6,
+          startingSize: Math.max(1, Math.min(10, Number(parsed.startingSize) || 6)),
+          rotationOffset: Number(parsed.rotationOffset) || 0,
           players: DEFAULT_STATE.players.map((base, i) => ({
             ...base,
             ...(parsed.players[i] || {}),
@@ -504,7 +559,7 @@
           avoidPairs: Array.isArray(parsed.avoidPairs) ? parsed.avoidPairs : [...DEFAULT_STATE.avoidPairs],
           sitPairs: Array.isArray(parsed.sitPairs) ? parsed.sitPairs : []
         };
-      } catch {
+      } catch (err) {
         return cloneDefaults();
       }
     }
@@ -512,7 +567,11 @@
     let state = loadState();
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        // Ignore storage quota errors in restricted frames
+      }
     }
 
     function showToast(msg) {
@@ -520,7 +579,7 @@
       toast.textContent = msg;
       toast.classList.add("show");
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => toast.classList.remove("show"), 1800);
+      showToast._timer = setTimeout(() => toast.classList.remove("show"), 2000);
     }
 
     function enrichPlayer(p) {
@@ -607,11 +666,11 @@
       let highPool = [...nonBeginnersDesc];
       let lowPool = [...beginnersAsc];
 
-      const starters = [];
+      const baseStarters = [];
       let wantHigh = true;
 
-      while (starters.length < startingSize && (highPool.length || lowPool.length)) {
-        const prevPlayer = starters.length ? starters[starters.length - 1] : null;
+      while (baseStarters.length < startingSize && (highPool.length || lowPool.length)) {
+        const prevPlayer = baseStarters.length ? baseStarters[baseStarters.length - 1] : null;
         const primaryPool = wantHigh ? highPool : lowPool;
         const secondaryPool = wantHigh ? lowPool : highPool;
 
@@ -623,11 +682,18 @@
 
         if (!chosen) break;
 
-        starters.push(chosen);
+        baseStarters.push(chosen);
         highPool = highPool.filter((p) => p.name !== chosen.name);
         lowPool = lowPool.filter((p) => p.name !== chosen.name);
         wantHigh = !isHighTier(chosen);
       }
+
+      // Apply clockwise rotation offset if user clicked Rotate
+      const len = baseStarters.length;
+      const offset = len > 0 ? ((state.rotationOffset % len) + len) % len : 0;
+      const starters = len > 0
+        ? [...baseStarters.slice(offset), ...baseStarters.slice(0, offset)]
+        : [];
 
       const starterNames = new Set(starters.map((p) => p.name));
       const substitutes = ranked.filter((p) => !starterNames.has(p.name));
@@ -636,43 +702,137 @@
     }
 
     function tierBadge(tier) {
-      const cls = `badge badge-${tier.toLowerCase()}`;
+      const cls = `inline-block px-2 py-0.5 rounded-full text-[11px] font-bold badge-${tier.toLowerCase()}`;
       return `<span class="${cls}">${tier}</span>`;
+    }
+
+    function renderCourtSpot(posNum, player) {
+      const posMeta = VOLLEYBALL_POSITIONS[posNum];
+      const isServer = posNum === 1;
+
+      if (!player) {
+        return `
+          <div class="court-token token-empty">
+            <div class="flex items-center justify-center gap-1 mb-1">
+              <span class="pos-pill">${posMeta.code}</span>
+            </div>
+            <div class="text-xs font-bold text-white drop-shadow">Open Spot</div>
+            <div class="text-[10px] text-white/90">${posMeta.role}</div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="court-token">
+          <div class="flex items-center justify-center flex-wrap gap-1 mb-1">
+            <span class="pos-pill">${posMeta.code}</span>
+            ${isServer ? '<span class="server-tag">Serve</span>' : ''}
+          </div>
+          <div class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight truncate">
+            ${player.name}
+          </div>
+          <div class="text-[10px] font-medium text-slate-500 mb-1 truncate">
+            ${posMeta.role}
+          </div>
+          <div class="flex items-center justify-center gap-1">
+            ${tierBadge(player.skill_level)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderVolleyballCourt(starters) {
+      // Standard Volleyball Court Layout (facing the net at top):
+      // Front Row (Left to Right): Pos 4 (index 3), Pos 3 (index 2), Pos 2 (index 1)
+      // Back Row (Left to Right):  Pos 5 (index 4), Pos 6 (index 5), Pos 1 (index 0)
+      const frontPositions = [4, 3, 2];
+      const backPositions = [5, 6, 1];
+
+      const frontContainer = document.getElementById("courtFrontRow");
+      frontContainer.innerHTML = frontPositions
+        .map((posNum) => renderCourtSpot(posNum, starters[posNum - 1] || null))
+        .join("");
+
+      const backContainer = document.getElementById("courtBackRow");
+      backContainer.innerHTML = backPositions
+        .map((posNum) => renderCourtSpot(posNum, starters[posNum - 1] || null))
+        .join("");
+
+      // Handle > 6 starters gracefully if user increases Starters input above 6
+      const extraWrap = document.getElementById("courtExtraWrap");
+      const extraRow = document.getElementById("courtExtraRow");
+      if (starters.length > 6) {
+        extraWrap.classList.remove("hidden");
+        extraRow.innerHTML = starters
+          .slice(6)
+          .map((p, idx) => {
+            const posNum = 7 + idx;
+            return `
+              <div class="bg-white/95 rounded-lg p-2 text-center shadow-sm">
+                <div class="text-[10px] font-extrabold text-slate-500">POS ${posNum}</div>
+                <div class="text-sm font-bold text-slate-900">${p.name}</div>
+                <div class="mt-0.5">${tierBadge(p.skill_level)}</div>
+              </div>
+            `;
+          })
+          .join("");
+      } else {
+        extraWrap.classList.add("hidden");
+        extraRow.innerHTML = "";
+      }
     }
 
     function renderLineup() {
       document.getElementById("startingSizeInput").value = state.startingSize;
       const { starters, substitutes } = computeLineup();
 
+      // Render visual court
+      renderVolleyballCourt(starters);
+
+      // Render position cards
       const startersGrid = document.getElementById("startersGrid");
       startersGrid.innerHTML = starters
         .map((p, i) => {
+          const posNum = i + 1;
+          const roleLabel = VOLLEYBALL_POSITIONS[posNum] ? ` · ${VOLLEYBALL_POSITIONS[posNum].role}` : "";
           const stats = [];
           if (p.servingPct > 0) stats.push(`Serve ${p.servingPct.toFixed(1)}%`);
           if (p.passingPct > 0) stats.push(`Pass ${p.passingPct.toFixed(1)}%`);
           const statText = stats.length ? ` · ${stats.join(" · ")}` : "";
           return `
-            <div class="spot">
-              <div class="spot-header">
-                <span>POSITION ${i + 1}</span>
+            <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/70 hover:bg-white transition">
+              <div class="flex justify-between items-center mb-1.5 text-xs font-bold text-slate-500">
+                <span>POSITION ${posNum}${roleLabel}</span>
                 ${tierBadge(p.skill_level)}
               </div>
-              <div class="player-name">${p.name}</div>
-              <div class="player-meta">Grade ${p.grade} · Score ${p.overallScore.toFixed(1)}${statText}</div>
+              <div class="text-base font-extrabold text-slate-900 mb-0.5">${p.name}</div>
+              <div class="text-xs text-slate-500 font-medium">
+                Grade ${p.grade} · Score ${p.overallScore.toFixed(1)}${statText}
+              </div>
             </div>
           `;
         })
         .join("");
 
+      // Render bench chips
+      const benchCountBadge = document.getElementById("benchCountBadge");
+      benchCountBadge.textContent = `${substitutes.length} ${substitutes.length === 1 ? "player" : "players"}`;
+
       const benchGrid = document.getElementById("benchGrid");
       benchGrid.innerHTML = substitutes.length
         ? substitutes
             .map(
-              (p) =>
-                `<div class="bench-chip"><strong>${p.name}</strong> (Gr ${p.grade}) · ${p.skill_level} · ${p.overallScore.toFixed(1)}</div>`
+              (p) => `
+                <div class="border border-slate-200 bg-slate-50 rounded-lg px-3 py-2 text-xs sm:text-sm flex items-center gap-2">
+                  <strong class="text-slate-900">${p.name}</strong>
+                  <span class="text-slate-500">(Gr ${p.grade})</span>
+                  ${tierBadge(p.skill_level)}
+                  <span class="text-slate-500 font-medium">· ${p.overallScore.toFixed(1)}</span>
+                </div>
+              `
             )
             .join("")
-        : `<span class="note">No bench players.</span>`;
+        : `<span class="text-sm text-slate-500">All players are currently on the court.</span>`;
     }
 
     function renderStatsTable() {
@@ -681,23 +841,63 @@
         .map((raw, idx) => {
           const p = enrichPlayer(raw);
           return `
-            <tr>
-              <td><strong>${p.name}</strong></td>
-              <td>${p.grade}</td>
-              <td>
-                <select data-idx="${idx}" data-field="skill_level">
+            <tr class="hover:bg-slate-50/80">
+              <td class="py-2.5 px-2 font-bold text-slate-900 whitespace-nowrap">${p.name}</td>
+              <td class="py-2.5 px-2 text-slate-600 whitespace-nowrap">${p.grade}</td>
+              <td class="py-2.5 px-2 whitespace-nowrap">
+                <select
+                  data-idx="${idx}"
+                  data-field="skill_level"
+                  class="px-2 py-1.5 border border-slate-300 rounded-lg bg-white text-slate-800 text-xs sm:text-sm font-medium"
+                >
                   <option value="Beginner" ${p.skill_level === "Beginner" ? "selected" : ""}>Beginner</option>
                   <option value="Intermediate" ${p.skill_level === "Intermediate" ? "selected" : ""}>Intermediate</option>
                   <option value="Advanced" ${p.skill_level === "Advanced" ? "selected" : ""}>Advanced</option>
                 </select>
               </td>
-              <td><input type="number" min="0" data-idx="${idx}" data-field="serving_makes" value="${p.serving_makes}" /></td>
-              <td><input type="number" min="0" data-idx="${idx}" data-field="serving_attempts" value="${p.serving_attempts}" /></td>
-              <td>${p.servingPct.toFixed(1)}%</td>
-              <td><input type="number" min="0" data-idx="${idx}" data-field="passing_makes" value="${p.passing_makes}" /></td>
-              <td><input type="number" min="0" data-idx="${idx}" data-field="passing_attempts" value="${p.passing_attempts}" /></td>
-              <td>${p.passingPct.toFixed(1)}%</td>
-              <td><strong>${p.overallScore.toFixed(1)}</strong></td>
+              <td class="py-2.5 px-2 whitespace-nowrap">
+                <input
+                  type="number"
+                  min="0"
+                  data-idx="${idx}"
+                  data-field="serving_makes"
+                  value="${p.serving_makes}"
+                  class="w-16 px-2 py-1.5 border border-slate-300 rounded-lg text-sm"
+                />
+              </td>
+              <td class="py-2.5 px-2 whitespace-nowrap">
+                <input
+                  type="number"
+                  min="0"
+                  data-idx="${idx}"
+                  data-field="serving_attempts"
+                  value="${p.serving_attempts}"
+                  class="w-16 px-2 py-1.5 border border-slate-300 rounded-lg text-sm"
+                />
+              </td>
+              <td class="py-2.5 px-2 text-slate-600 font-medium whitespace-nowrap">${p.servingPct.toFixed(1)}%</td>
+              <td class="py-2.5 px-2 whitespace-nowrap">
+                <input
+                  type="number"
+                  min="0"
+                  data-idx="${idx}"
+                  data-field="passing_makes"
+                  value="${p.passing_makes}"
+                  class="w-16 px-2 py-1.5 border border-slate-300 rounded-lg text-sm"
+                />
+              </td>
+              <td class="py-2.5 px-2 whitespace-nowrap">
+                <input
+                  type="number"
+                  min="0"
+                  data-idx="${idx}"
+                  data-field="passing_attempts"
+                  value="${p.passing_attempts}"
+                  class="w-16 px-2 py-1.5 border border-slate-300 rounded-lg text-sm"
+                />
+              </td>
+              <td class="py-2.5 px-2 text-slate-600 font-medium whitespace-nowrap">${p.passingPct.toFixed(1)}%</td>
+              <td class="py-2.5 px-2 font-extrabold text-teal-800 whitespace-nowrap">${p.overallScore.toFixed(1)}</td>
             </tr>
           `;
         })
@@ -727,28 +927,40 @@
         ? state.avoidPairs
             .map(
               ([a, b], i) => `
-                <li class="rule-item">
-                  <span><strong>${a}</strong> ↔ <strong>${b}</strong></span>
-                  <button class="danger" data-remove-avoid="${i}" type="button">Remove</button>
+                <li class="flex justify-between items-center border border-slate-200 rounded-lg px-3 py-2 text-sm bg-slate-50">
+                  <span><strong class="text-slate-900">${a}</strong> ↔ <strong class="text-slate-900">${b}</strong></span>
+                  <button
+                    class="px-2.5 py-1 rounded-md text-xs font-semibold text-red-700 bg-red-50 border border-red-200 hover:bg-red-100 cursor-pointer"
+                    data-remove-avoid="${i}"
+                    type="button"
+                  >
+                    Remove
+                  </button>
                 </li>
               `
             )
             .join("")
-        : `<li class="note">No avoid-beside pairs set.</li>`;
+        : `<li class="text-xs text-slate-500 py-1">No avoid-beside pairs set.</li>`;
 
       const sitList = document.getElementById("sitList");
       sitList.innerHTML = state.sitPairs.length
         ? state.sitPairs
             .map(
               ([a, b], i) => `
-                <li class="rule-item">
-                  <span><strong>${a}</strong> + <strong>${b}</strong></span>
-                  <button class="danger" data-remove-sit="${i}" type="button">Remove</button>
+                <li class="flex justify-between items-center border border-slate-200 rounded-lg px-3 py-2 text-sm bg-slate-50">
+                  <span><strong class="text-slate-900">${a}</strong> + <strong class="text-slate-900">${b}</strong></span>
+                  <button
+                    class="px-2.5 py-1 rounded-md text-xs font-semibold text-red-700 bg-red-50 border border-red-200 hover:bg-red-100 cursor-pointer"
+                    data-remove-sit="${i}"
+                    type="button"
+                  >
+                    Remove
+                  </button>
                 </li>
               `
             )
             .join("")
-        : `<li class="note">No sit-beside pairs set.</li>`;
+        : `<li class="text-xs text-slate-500 py-1">No sit-beside pairs set.</li>`;
     }
 
     function renderAll() {
@@ -769,31 +981,54 @@
 
     // Lineup controls
     document.getElementById("generateBtn").addEventListener("click", () => {
+      state.rotationOffset = 0;
+      saveState();
       renderLineup();
-      showToast("Lineup updated");
+      showToast("Optimal lineup generated");
+    });
+
+    document.getElementById("rotateBtn").addEventListener("click", () => {
+      state.rotationOffset = (state.rotationOffset || 0) + 1;
+      saveState();
+      renderLineup();
+      showToast("Rotated clockwise 1 position");
     });
 
     document.getElementById("startingSizeInput").addEventListener("change", (e) => {
       state.startingSize = Math.max(1, Math.min(state.players.length, Number(e.target.value) || 6));
+      state.rotationOffset = 0;
       saveState();
       renderLineup();
     });
 
-    document.getElementById("copyBtn").addEventListener("click", async () => {
+    // Copy to clipboard using reliable textarea fallback for sandboxed iframes
+    document.getElementById("copyBtn").addEventListener("click", () => {
       const { starters, substitutes } = computeLineup();
       const lines = [
-        `--- ${state.teamName} Lineup ---`,
-        ...starters.map((p, i) => `Position ${i + 1}: ${p.name} (${p.skill_level}, Score ${p.overallScore.toFixed(1)})`)
+        `--- ${state.teamName} Court Lineup ---`,
+        ...starters.map((p, i) => {
+          const role = VOLLEYBALL_POSITIONS[i + 1] ? ` (${VOLLEYBALL_POSITIONS[i + 1].role})` : "";
+          return `Pos ${i + 1}${role}: ${p.name} - ${p.skill_level}, Score ${p.overallScore.toFixed(1)}`;
+        })
       ];
       if (substitutes.length) {
-        lines.push("", "--- Bench ---", ...substitutes.map((p) => `- ${p.name} (${p.skill_level})`));
+        lines.push("", "--- Bench / Substitutes ---", ...substitutes.map((p) => `- ${p.name} (${p.skill_level})`));
       }
+      const text = lines.join("\n");
+
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
       try {
-        await navigator.clipboard.writeText(lines.join("\n"));
+        document.execCommand("copy");
         showToast("Lineup copied to clipboard");
-      } catch {
-        showToast("Could not copy automatically");
+      } catch (err) {
+        showToast("Unable to copy automatically");
       }
+      document.body.removeChild(textarea);
     });
 
     // Stats table editing
@@ -814,6 +1049,7 @@
 
     document.getElementById("resetStatsBtn").addEventListener("click", () => {
       state.players = cloneDefaults().players;
+      state.rotationOffset = 0;
       saveState();
       renderAll();
       showToast("Stats reset to defaults");
@@ -823,7 +1059,7 @@
       state = cloneDefaults();
       saveState();
       renderAll();
-      showToast("All settings reset");
+      showToast("All settings reset to defaults");
     });
 
     // Pairings controls
@@ -856,25 +1092,28 @@
     });
 
     document.getElementById("avoidList").addEventListener("click", (e) => {
-      const idx = Number(e.target.dataset.removeAvoid);
-      if (!Number.isNaN(idx)) {
-        state.avoidPairs.splice(idx, 1);
+      const attr = e.target.dataset.removeAvoid;
+      if (attr !== undefined) {
+        state.avoidPairs.splice(Number(attr), 1);
         saveState();
         renderPairings();
         renderLineup();
+        showToast("Removed avoid-beside pair");
       }
     });
 
     document.getElementById("sitList").addEventListener("click", (e) => {
-      const idx = Number(e.target.dataset.removeSit);
-      if (!Number.isNaN(idx)) {
-        state.sitPairs.splice(idx, 1);
+      const attr = e.target.dataset.removeSit;
+      if (attr !== undefined) {
+        state.sitPairs.splice(Number(attr), 1);
         saveState();
         renderPairings();
         renderLineup();
+        showToast("Removed sit-beside pair");
       }
     });
 
+    // Initialize app on load
     renderAll();
   </script>
 </body>
